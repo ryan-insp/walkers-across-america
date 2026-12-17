@@ -29,6 +29,22 @@ export async function GET() {
     return NextResponse.json(
       {
         generated_at: new Date().toISOString(),
+        finish: {
+          finished: d.finish.finished,
+          finish_date: d.finish.finishDate,
+          days_early: d.finish.daysEarly,
+        },
+        summary: {
+          total_miles: d.summary.totalMiles,
+          total_steps: d.summary.totalSteps,
+          days_walked: d.summary.daysWalked,
+          avg_miles_per_day: d.summary.avgMilesPerDay,
+          marathons: d.summary.marathons,
+          central_park_loops: d.summary.centralParkLoops,
+          cities_passed: d.summary.citiesPassed,
+          states: d.summary.states.map((s) => ({ code: s.code, name: s.name, miles: Math.round(s.miles) })),
+          best_month: d.summary.bestMonth,
+        },
         progress: {
           total_miles: progress.total_miles,
           total_steps: progress.total_steps,

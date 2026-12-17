@@ -9,6 +9,7 @@ import MilestonesFeed from '@/components/MilestonesFeed'
 import FunFact from '@/components/FunFact'
 import ActivityCalendar from '@/components/ActivityCalendar'
 import Postcards from '@/components/Postcards'
+import ByTheNumbers from '@/components/ByTheNumbers'
 import { loadSiteData } from '@/lib/site-data'
 
 // Revalidate every 5 minutes
@@ -16,6 +17,8 @@ export const revalidate = 300
 
 export default async function HomePage() {
   const {
+    finish,
+    summary,
     challenge,
     routePoints,
     milestones,
@@ -32,9 +35,11 @@ export default async function HomePage() {
     postcards,
   } = await loadSiteData()
 
+  const finishedShort = finish.finishDate ? format(parse(finish.finishDate, 'yyyy-MM-dd', new Date()), 'MMM d') : null
+
   return (
     <main style={{ minHeight: '100vh', background: '#0B0B0C' }}>
-      <Nav />
+      <Nav complete={finish.finished} />
       <Hero
         milesWalked={progress.total_miles}
         targetMiles={challenge.target_miles}
@@ -45,9 +50,11 @@ export default async function HomePage() {
           : null}
         aheadBehindText={formatAheadBehind(progress.ahead_behind_miles)}
         isAhead={progress.ahead_behind_miles >= 0}
+        finish={finish.finishDate ? { date: finish.finishDate, daysEarly: finish.daysEarly } : null}
       />
       <MapSection routePoints={routePoints} progress={progress} />
       <CityPhoto
+        label={finish.finished ? 'Finished In' : 'Currently In'}
         cityName={cityDisplayName}
         photoUrl={cityPhotoUrl}
         photographerName={cityPhotographerName}
@@ -77,7 +84,9 @@ export default async function HomePage() {
         currentPositionSubtitle={progress.current_location_name.split(',').slice(1).join(',').trim()}
         nextCheckpointName={nextCheckpoint ? nextCheckpoint.name.split(',')[0] : null}
         milesToNextCheckpoint={milesToNextCheckpoint}
+        finishedOn={finishedShort}
       />
+      <ByTheNumbers summary={summary} goalDays={stats.goalDays} finished={finish.finished} />
       <ActivityCalendar
         stats={stats}
         year={challenge.year}

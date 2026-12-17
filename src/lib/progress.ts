@@ -31,7 +31,8 @@ export function computeTotals(activities: DailyActivity[]): { total_miles: numbe
 export function computeProgress(
   activities: DailyActivity[],
   challenge: Challenge,
-  routePoints: Array<{ name: string; lat: number; lng: number; cumulative_mile_marker: number }>
+  routePoints: Array<{ name: string; lat: number; lng: number; cumulative_mile_marker: number }>,
+  asOf?: string // yyyy-MM-dd; set once the challenge is over so pace stats stop moving
 ): ProgressData {
   const { total_miles, total_steps } = computeTotals(activities)
   const capped_miles = Math.min(total_miles, challenge.target_miles)
@@ -43,7 +44,7 @@ export function computeProgress(
   // Days elapsed since Jan 1 of the challenge year
   const start = parseISO(challenge.start_date)
   // Count days in Pacific time — the server runs on UTC, which rolls over at 5pm PT
-  const today = parseISO(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()))
+  const today = parseISO(asOf ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()))
   const days_elapsed = Math.max(1, differenceInDays(today, start))
 
   const target_pace_miles_per_day = challenge.target_miles / 365

@@ -31,8 +31,8 @@ export function generateMilestones(
   const sorted = [...activities].sort((a, b) => a.activity_date.localeCompare(b.activity_date))
 
   let runningMiles = 0
-  let lastHundredMilestone = -1
-  let lastPercentMilestone = -1
+  let lastHundredMilestone = 0 // first milestone is 100 miles
+  let lastPercentMilestone = 0 // first milestone is 10%
 
   // Sort route checkpoints for crossing detection
   const checkpoints = [...routePoints].sort((a, b) => a.cumulative_mile_marker - b.cumulative_mile_marker)
@@ -85,7 +85,7 @@ export function generateMilestones(
       milestones.push({
         milestone_type: 'percent_10',
         title: 'Manhattan. You made it.',
-        body: 'Playa Vista to Manhattan. 3,000 miles on foot. Done.',
+        body: 'Playa Vista to Manhattan. 3,000 miles on foot. Finished.',
         milestone_date: dateStr,
         trigger_value: 100,
         is_auto_generated: true,
@@ -97,7 +97,7 @@ export function generateMilestones(
     // ── Checkpoint crossing ────────────────────────────────────
     for (const cp of checkpoints) {
       if (
-        cp.point_type !== 'start' &&
+        cp.point_type === 'checkpoint' && // the finish has its own 100% milestone
         !crossedCheckpoints.has(cp.order_index) &&
         prevMiles < cp.cumulative_mile_marker &&
         runningMiles >= cp.cumulative_mile_marker

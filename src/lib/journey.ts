@@ -1,6 +1,7 @@
 import { format, parseISO, startOfWeek, addDays } from 'date-fns'
 import type { DailyActivity, RoutePoint } from './types'
 import { effectiveMiles } from './progress'
+import routeStates from './route-states.json'
 
 // ============================================================
 // Derived journey data: checkpoint arrival dates and daily
@@ -101,5 +102,81 @@ export function activityStats(activities: DailyActivity[], dailyGoalMiles: numbe
     goalDays,
     longestGoalStreak,
     currentGoalStreak,
+  }
+}
+
+// ── Year summary (Wrapped, By the Numbers, certificate) ────
+
+const STATE_NAMES: Record<string, string> = {
+  CA: 'California', AZ: 'Arizona', NM: 'New Mexico', TX: 'Texas', OK: 'Oklahoma', KS: 'Kansas',
+  MO: 'Missouri', IL: 'Illinois', IN: 'Indiana', OH: 'Ohio', PA: 'Pennsylvania', NJ: 'New Jersey', NY: 'New York',
+}
+
+/** State the route is in at a given mile marker */
+export function stateAtMile(mile: number): string {
+  let state = routeStates[0].state
+  for (const s of routeStates) if (s.from_mile <= mile) state = s.state
+  return state
+}
+
+export interface StateStat { code: string; name: string; miles: number; days: number }
+export interface MonthStat { month: string; miles: number; steps: number } // month = yyyy-MM
+
+export interface YearSummary {
+  totalMiles: number
+  totalSteps: number
+  daysWalked: number
+  avgMilesPerDay: number
+  marathons: number          // 26.2 mi each
+  centralParkLoops: number   // 6.1 mi full loop
+  states: StateStat[]        // in route order, only those reached
+  months: MonthStat[]
+  bestMonth: MonthStat | null
+  citiesPassed: number
+}
+
+export function yearSummary(activities: DailyActivity[], cityCount: number): YearSummary {
+  const days = [...activities].sort((a, b) => a.activity_date.localeCompare(b.activity_date))
+  const totalMiles = days.reduce((s, a) => s + effectiveMiles(a), 0)
+  const totalSteps = days.reduce((s, a) => s + (a.steps ?? 0), 0)
+
+  // Miles per state from the route's state boundaries
+  const states: StateStat[] = []
+  routeStates.forEach((s, i) => {
+    const end = routeStates[i + 1]?.from_mile ?? Infinity
+    const miles = Math.max(0, Math.min(totalMiles, end) - s.from_mile)
+    if (s.from_mile <= totalMiles) {
+      states.push({ code: s.state, name: STATE_NAMES[s.state] ?? s.state, miles, days: 0 })
+    }
+  })
+  // Days: which state each day ended in
+  let running = 0
+  for (const a of days) {
+    running += effectiveMiles(a)
+    const st = states.find((s) => s.code === stateAtMile(running))
+    if (st) st.days++
+  }
+
+  const byMonth = new Map<string, MonthStat>()
+  for (const a of days) {
+    const month = a.activity_date.slice(0, 7)
+    const m = byMonth.get(month) ?? { month, miles: 0, steps: 0 }
+    m.miles += effectiveMiles(a)
+    m.steps += a.steps ?? 0
+    byMonth.set(month, m)
+  }
+  const months = Array.from(byMonth.values())
+
+  return {
+    totalMiles,
+    totalSteps,
+    daysWalked: days.filter((a) => effectiveMiles(a) > 0).length,
+    avgMilesPerDay: days.length ? totalMiles / days.length : 0,
+    marathons: totalMiles / 26.2,
+    centralParkLoops: totalMiles / 6.1,
+    states,
+    months,
+    bestMonth: months.reduce<MonthStat | null>((b, m) => (!b || m.miles > b.miles ? m : b), null),
+    citiesPassed: cityCount,
   }
 }

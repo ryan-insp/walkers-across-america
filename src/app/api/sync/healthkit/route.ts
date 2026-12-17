@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { generateMilestones } from '@/lib/milestones'
+import { lockToChallenge } from '@/lib/finish'
 import type { HealthKitSyncPayload } from '@/lib/types'
 
 // iOS companion app calls this endpoint with a pre-shared key
@@ -106,7 +107,9 @@ export async function POST(req: NextRequest) {
     ])
 
     if (activitiesRes.data && routeRes.data) {
-      const generated = generateMilestones(activitiesRes.data, challenge, routeRes.data)
+      // Only days up to the finish count toward milestones
+      const { activities: counted } = lockToChallenge(activitiesRes.data, challenge)
+      const generated = generateMilestones(counted, challenge, routeRes.data)
 
       if (generated.length > 0) {
         await supabase.from('milestones').upsert(

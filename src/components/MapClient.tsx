@@ -29,7 +29,8 @@ export default function MapClient({ routePoints, progress }: MapClientProps) {
 
   // Where Ryan would be if exactly on goal pace
   const goalMiles = Math.min(progress.target_pace_miles_per_day * progress.days_elapsed, maxMile)
-  const ghost = sorted.length > 1 ? splitRoute(goalMiles, sorted).position : null
+  const finished = progress.total_miles >= maxMile && maxMile > 0
+  const ghost = sorted.length > 1 && !finished ? splitRoute(goalMiles, sorted).position : null
   const ghostDelta = progress.total_miles - goalMiles
 
   const walkedGeoJSON = {
@@ -273,7 +274,7 @@ export default function MapClient({ routePoints, progress }: MapClientProps) {
         <LegendItem color="#2EFF8B" label="Start — Playa Vista, CA" outline />
         <LegendItem color="#2EFF8B" label="Route walked" line />
         <LegendItem color="rgba(255,255,255,0.3)" label="Route remaining" line dashed />
-        <LegendItem color="rgba(244,241,234,0.75)" label="Where goal pace would be" outline dashed />
+        {!finished && <LegendItem color="rgba(244,241,234,0.75)" label="Where goal pace would be" outline dashed />}
         <LegendItem color="rgba(255,255,255,0.3)" label="Finish — Manhattan, NY" outline />
       </div>
     </div>

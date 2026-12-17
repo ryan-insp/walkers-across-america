@@ -6,6 +6,7 @@ type HeroProps = {
   nextStop?: { city: string; milesToGo: number } | null
   aheadBehindText?: string
   isAhead?: boolean
+  finish?: { date: string; daysEarly: number | null } | null // set once Ryan reaches Manhattan
 }
 
 export default function Hero({
@@ -16,13 +17,20 @@ export default function Hero({
   nextStop = null,
   aheadBehindText = 'On pace',
   isAhead = true,
+  finish = null,
 }: HeroProps) {
   const pct = Math.min(100, Math.max(0, percentComplete))
+  const finishedShort = finish
+    ? new Date(`${finish.date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+    : null
+  const finishedOn = finish
+    ? new Date(`${finish.date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+    : null
 
   return (
     <section style={{ maxWidth: 'var(--site-max)', margin: '0 auto', padding: '48px var(--site-gutter) 40px' }}>
       <div className="section-label" style={{ color: '#EE4417' }}>
-        Playa Vista, CA → Manhattan, NY · 2026
+        {finish ? 'Playa Vista, CA → Manhattan, NY · 2026 · Finished' : 'Playa Vista, CA → Manhattan, NY · 2026'}
       </div>
 
       <h1
@@ -39,7 +47,9 @@ export default function Hero({
         Ryan&apos;s Walk
       </h1>
       <p style={{ fontSize: 'clamp(1rem, 2.2vw, 1.2rem)', color: '#ABA69C', margin: '0 0 36px', maxWidth: 560, lineHeight: 1.5 }}>
-        {targetMiles.toLocaleString('en-US')} miles on foot across America, one day of steps at a time.
+        {finish
+          ? `${targetMiles.toLocaleString('en-US')} miles on foot across America. Finished in Manhattan on ${finishedOn}.`
+          : `${targetMiles.toLocaleString('en-US')} miles on foot across America, one day of steps at a time.`}
       </p>
 
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap', marginBottom: 18 }}>
@@ -92,6 +102,26 @@ export default function Hero({
         <span>Manhattan</span>
       </div>
 
+      {finish ? (
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Chip>
+            <span style={{ fontSize: 15 }} aria-hidden>🏁</span>
+            <span style={{ color: '#F4F1EA', fontWeight: 600 }}>Finished in Manhattan</span>
+            <span style={{ color: '#8A867E', whiteSpace: 'nowrap' }}>· {finishedShort}</span>
+          </Chip>
+          {finish.daysEarly !== null && finish.daysEarly > 0 && (
+            <Chip>
+              <span style={{ color: '#2EFF8B', fontWeight: 600 }}>
+                {finish.daysEarly} {finish.daysEarly === 1 ? 'day' : 'days'} early
+              </span>
+              <span style={{ color: '#8A867E' }}>vs the Dec 31 goal</span>
+            </Chip>
+          )}
+          <a href="/wrapped" className="hero-cta">See 2026 Wrapped →</a>
+          <a href="/journey" className="hero-link">The journey</a>
+          <a href="/certificate" className="hero-link">Certificate</a>
+        </div>
+      ) : (
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <Chip>
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#EE4417', boxShadow: '0 0 0 3px rgba(238,68,23,0.25)' }} />
@@ -110,6 +140,7 @@ export default function Hero({
           <span style={{ color: '#8A867E' }}>vs goal pace</span>
         </Chip>
       </div>
+      )}
     </section>
   )
 }

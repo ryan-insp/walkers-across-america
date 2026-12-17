@@ -1,0 +1,67 @@
+[
+ {
+  "from_mile": 0,
+  "state": "CA",
+  "name": "California"
+ },
+ {
+  "from_mile": 240,
+  "state": "AZ",
+  "name": "Arizona"
+ },
+ {
+  "from_mile": 620,
+  "state": "NM",
+  "name": "New Mexico"
+ },
+ {
+  "from_mile": 1030,
+  "state": "TX",
+  "name": "Texas"
+ },
+ {
+  "from_mile": 1200,
+  "state": "OK",
+  "name": "Oklahoma"
+ },
+ {
+  "from_mile": 1440,
+  "state": "KS",
+  "name": "Kansas"
+ },
+ {
+  "from_mile": 1670,
+  "state": "MO",
+  "name": "Missouri"
+ },
+ {
+  "from_mile": 1900,
+  "state": "IL",
+  "name": "Illinois"
+ },
+ {
+  "from_mile": 2190,
+  "state": "IN",
+  "name": "Indiana"
+ },
+ {
+  "from_mile": 2340,
+  "state": "OH",
+  "name": "Ohio"
+ },
+ {
+  "from_mile": 2580,
+  "state": "PA",
+  "name": "Pennsylvania"
+ },
+ {
+  "from_mile": 2940,
+  "state": "NJ",
+  "name": "New Jersey"
+ },
+ {
+  "from_mile": 3000,
+  "state": "NY",
+  "name": "New York"
+ }
+]

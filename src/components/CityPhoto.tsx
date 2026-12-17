@@ -1,4 +1,5 @@
 type CityPhotoProps = {
+  label?: string
   cityName: string
   photoUrl: string | null
   photographerName: string | null
@@ -6,6 +7,7 @@ type CityPhotoProps = {
 }
 
 export default function CityPhoto({
+  label = 'Currently In',
   cityName,
   photoUrl,
   photographerName,
@@ -22,7 +24,7 @@ export default function CityPhoto({
       }}
     >
       <div className="section-label">
-        Currently In
+        {label}
       </div>
 
       <div

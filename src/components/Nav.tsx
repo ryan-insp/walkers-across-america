@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-export default function Nav() {
+export default function Nav({ complete = false }: { complete?: boolean }) {
   return (
     <header
       style={{
@@ -27,7 +27,7 @@ export default function Nav() {
           gap: 16,
         }}
       >
-        <a href="/" aria-label="Ryan's Walk — home" style={{ display: 'block', flexShrink: 1, minWidth: 0 }}>
+        <a href="/" aria-label="Ryan's Walk — home" style={{ display: 'block', flexShrink: 0 }}>
           {/* Full lockup on wider screens, just the route mark on phones */}
           <picture>
             <source media="(max-width: 480px)" srcSet="/brand/mark.png" />
@@ -39,6 +39,12 @@ export default function Nav() {
             />
           </picture>
         </a>
+        {complete && (
+          <span className="complete-badge" title="Finished: Playa Vista to Manhattan">
+            2026 Complete ✓
+          </span>
+        )}
+        <div style={{ flex: 1 }} />
 
         <nav
           className="site-nav"
@@ -52,9 +58,16 @@ export default function Nav() {
             flexShrink: 0,
           }}
         >
-          <a href="#map" className="site-nav-link">Map</a>
-          <a href="#stats" className="site-nav-link">Stats</a>
-          <a href="#postcards" className="site-nav-link">Postcards</a>
+          <a href="/#map" className={`site-nav-link${complete ? ' nav-hide-sm' : ''}`}>Map</a>
+          {complete ? (
+            <>
+              <a href="/wrapped" className="site-nav-link">Wrapped</a>
+              <a href="/journey" className="site-nav-link nav-hide-sm">Journey</a>
+            </>
+          ) : (
+            <a href="/#stats" className="site-nav-link">Stats</a>
+          )}
+          <a href="/#postcards" className="site-nav-link">Postcards</a>
           <a href="/admin" className="site-nav-link site-nav-admin">Admin →</a>
         </nav>
       </div>

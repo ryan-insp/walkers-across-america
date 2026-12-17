@@ -14,6 +14,7 @@ type StatsGridProps = {
   currentPositionSubtitle?: string
   nextCheckpointName?: string | null
   milesToNextCheckpoint?: number | null
+  finishedOn?: string | null // e.g. "Dec 30" once finished
 }
 
 export default function StatsGrid({
@@ -30,6 +31,7 @@ export default function StatsGrid({
   currentPositionSubtitle = 'Los Angeles, CA',
   nextCheckpointName = null,
   milesToNextCheckpoint = null,
+  finishedOn = null,
 }: StatsGridProps) {
   const cardStyle: React.CSSProperties = {
     background: '#151517',
@@ -124,7 +126,7 @@ export default function StatsGrid({
               color: isAhead ? '#4ADE80' : '#F87171'
             }}
           >
-            {isAhead ? 'Ahead of target pace' : 'Behind target pace'}
+            {finishedOn ? 'Final margin vs goal pace' : isAhead ? 'Ahead of target pace' : 'Behind target pace'}
           </div>
           <div
             style={{
@@ -140,14 +142,14 @@ export default function StatsGrid({
 
         {/* Est. Arrival */}
         <div style={cardStyle}>
-          <div style={labelStyle}>Est. Arrival</div>
-          <div style={valueStyle}>{etaShort ?? '—'}</div>
+          <div style={labelStyle}>{finishedOn ? 'Arrived' : 'Est. Arrival'}</div>
+          <div style={valueStyle}>{finishedOn ?? etaShort ?? '—'}</div>
           <div style={subStyle}>Target: {targetDate}</div>
         </div>
 
         {/* Current Position */}
         <div style={cardStyle}>
-          <div style={labelStyle}>Current Position</div>
+          <div style={labelStyle}>{finishedOn ? 'Finished In' : 'Current Position'}</div>
           <div
             style={{
               fontSize: 'clamp(2rem, 4vw, 2.25rem)',

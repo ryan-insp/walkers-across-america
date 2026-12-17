@@ -34,21 +34,28 @@ export default function Postcards({ postcards, totalCities, nextStop }: Postcard
           Postcards From the Road
         </div>
         <div style={{ fontSize: 13, color: '#8A867E' }}>
-          {postcards.length} of {totalCities} collected · tap a card to flip it
+          {postcards.length >= totalCities
+            ? <><span className="collection-stamp">Collection complete</span> {totalCities} of {totalCities} · tap a card to flip it</>
+            : <>{postcards.length} of {totalCities} collected · tap a card to flip it</>}
         </div>
       </div>
 
       <div className="postcard-grid">
         {nextStop && <NextStopCard city={nextStop.city} milesToGo={nextStop.milesToGo} />}
         {postcards.map((p) => (
-          <Postcard key={p.orderIndex} card={p} tilt={TILTS[p.orderIndex % TILTS.length]} />
+          <Postcard
+            key={p.orderIndex}
+            card={p}
+            tilt={TILTS[p.orderIndex % TILTS.length]}
+            finale={p.orderIndex === totalCities}
+          />
         ))}
       </div>
     </section>
   )
 }
 
-function Postcard({ card, tilt }: { card: PostcardData; tilt: number }) {
+function Postcard({ card, tilt, finale = false }: { card: PostcardData; tilt: number; finale?: boolean }) {
   const [flipped, setFlipped] = useState(false)
   const letters = card.city.toUpperCase()
   // Shrink the big letters for long names so they always fit on one line
@@ -73,7 +80,8 @@ function Postcard({ card, tilt }: { card: PostcardData; tilt: number }) {
       >
         <div className={`postcard-inner${flipped ? ' is-flipped' : ''}`}>
           {/* ── Front: "Greetings from" large-letter card ── */}
-          <div className="postcard-face postcard-front">
+          <div className={`postcard-face postcard-front${finale ? ' postcard-finale' : ''}`}>
+            {finale && <div className="finale-stamp" aria-hidden>Finished<small>3,000 mi</small></div>}
             <div className="postcard-scene">
               <div className="postcard-photo" style={{ backgroundImage: `url(${card.photoUrl})` }} />
               <div className="postcard-greetings">Greetings from</div>
